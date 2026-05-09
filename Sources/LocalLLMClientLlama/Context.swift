@@ -41,6 +41,16 @@ public final class Context: @unchecked Sendable {
 
         var ctx_params = llama_context_default_params()
         ctx_params.n_ctx = UInt32(parameter.context)
+        ctx_params.n_batch = UInt32(parameter.batch)
+        if let ub = parameter.nUbatch {
+            ctx_params.n_ubatch = UInt32(ub)
+        }
+        // llama.cpp 2026 API uses an enum for FA: AUTO=-1, DISABLED=0, ENABLED=1.
+        // We pass ENABLED (1) when caller asks; AUTO (-1) when caller leaves
+        // flashAttention=false so the C lib's heuristic picks (matches old default).
+        ctx_params.flash_attn_type = parameter.flashAttention
+            ? LLAMA_FLASH_ATTN_TYPE_ENABLED
+            : LLAMA_FLASH_ATTN_TYPE_AUTO
         ctx_params.n_threads = Int32(parameter.numberOfThreads ?? max(1, min(8, ProcessInfo.processInfo.processorCount - 2)))
         ctx_params.n_threads_batch = ctx_params.n_threads
 

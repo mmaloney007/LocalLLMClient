@@ -23,6 +23,8 @@ public extension LlamaClient {
             seed: Int? = nil,
             numberOfThreads: Int? = nil,
             batch: Int = 512,
+            nUbatch: Int? = nil,
+            flashAttention: Bool = false,
             temperature: Float = 0.8,
             topK: Int = 40,
             topP: Float = 0.95,
@@ -35,6 +37,8 @@ public extension LlamaClient {
             self.seed = seed
             self.numberOfThreads = numberOfThreads
             self.batch = batch
+            self.nUbatch = nUbatch
+            self.flashAttention = flashAttention
             self.temperature = temperature
             self.topK = topK
             self.topP = topP
@@ -52,6 +56,11 @@ public extension LlamaClient {
         public var numberOfThreads: Int?
         /// The batch size for prompt processing.
         public var batch: Int
+        /// The physical batch size (n_ubatch). When `nil`, llama.cpp default applies.
+        public var nUbatch: Int?
+        /// Enables Flash Attention on supported backends (Metal/CUDA).
+        /// Materially speeds Gemma-class models on Apple Silicon. Default false.
+        public var flashAttention: Bool
         /// Controls randomness in sampling. Lower values make the model more deterministic.
         public var temperature: Float
         /// Limits sampling to the K most likely tokens.
